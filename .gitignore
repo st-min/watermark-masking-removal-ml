@@ -1,0 +1,25 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Large datasets & trained weights (download COCO 2017 externally)
+data/unlabeled2017/
+data/train2/
+data/validation/
+data/raw/
+outputs/
+*.h5
+*.keras
+*.pth
+*.pt
+*.ckpt
+*.tfrecord
+
+# OS & IDE artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
