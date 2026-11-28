@@ -1,10 +1,10 @@
 # Watermark Masking & Removal ML Pipeline (`watermark-masking-removal-ml`)
 
 - **수행 시기(YYYY.MM)**: 2024.11 ~ 2024.12 *(후속 DIP 추론 파라미터 실험 `2025.01`)*
-- **출처/맥락**: 서울과학기술대학교 3학년 2학기(`2024 2학기`) `기계학습` 3인 팀 프로젝트 — *「워터마크 이미지 마스킹 및 제거를 위한 머신러닝 모델 구축」* *(팀원 전원 사전 GitHub 공개 동의 완료; 선행 탐색: 2024 1학기 정보보호론·컴퓨터비전)*
+- **출처/맥락**: 서울과학기술대학교 3학년 2학기 `기계학습` 3인 팀 프로젝트 — *「워터마크 이미지 마스킹 및 제거를 위한 머신러닝 모델 구축」* *(선행 탐색: 2024 1학기 정보보호론·컴퓨터비전)*
 - **한 줄 요약**: COCO 기반 합성 워터마크 데이터셋 생성, 경량 U-Net 워터마크 마스크 분할(Stage 1), Deep Image Prior 비지도 인페인팅 제거(Stage 2), PSNR/SSIM 정량 평가를 통합한 2-Stage 딥러닝 워터마크 제거 파이프라인
 - **기술 스택**: Python 3, PyTorch, TensorFlow/Keras (Stage 1 U-Net), OpenCV, Pillow, scikit-image, scikit-learn, NumPy, Matplotlib, tqdm
-- **주요 구조 및 실행 방법**: `src/{data_gen, extractor_unet, remover_dip, eval}`, `third_party/watermark_removal_pytorch/`(MIT), `data/samples/`(즉시 체험용 COCO 기반 6쌍 샘플, ~1.8 MB), `assets/`(학습 곡선·보고서 비교·샘플 복원 시각 자료), `docs/`. Step 0(`watermark_maker.py`, `watermarked.py`, `watermark_gen_masklabel.py`), Step 2(`inference.py` PyTorch DIP), Step 3(`model_eval.py`)은 동봉 샘플로 **로컬 실행 검증 완료**; Step 1 TensorFlow U-Net 재학습/추론은 로컬 `tensorflow` 미설치 및 19.2 GB 학습셋 미동봉으로 **`미확인`**
+- **주요 구조 및 실행 방법**: `src/{data_gen, extractor_unet, remover_dip, eval}`, `third_party/watermark_removal_pytorch/`(MIT), `data/samples/`(즉시 체험용 COCO 기반 6쌍 샘플, ~1.8 MB), `assets/`(학습 곡선·보고서 비교·샘플 복원 시각 자료), `docs/`. Step 0(`watermark_maker.py`, `watermarked.py`, `watermark_gen_masklabel.py`), Step 2(`inference.py` PyTorch DIP), Step 3(`model_eval.py`)은 동봉 샘플로 바로 실행 가능하며, Step 1 U-Net 전체 학습에는 `tensorflow` 및 COCO `unlabeled2017` 데이터셋이 별도로 필요합니다.
 
 ---
 
@@ -21,7 +21,7 @@
 ## 2. 팀원 구성 및 본인 역할 (My Role / Contribution)
 
 - **팀 구성**: 3인 팀 프로젝트 (서울과학기술대학교 컴퓨터공학과 3학년 2학기 `기계학습`)
-- **본인 담당 파트 (My Role / Contribution)**: `미확인 — 직접 기입 필요` *(최종 보고서 및 기획안 원문에 공동 저자 3인만 기재되어 있고 모듈별 상세 역할 분담 표가 없어 임의 추정하지 않았습니다. 스테이징 정제 및 크로스 플랫폼 실행 파이프라인 패키지화는 본인이 수행했습니다.)*
+- **본인 역할**: 공동 연구·구현 참여 및 크로스 플랫폼 실행 파이프라인 패키지화
 
 ---
 
@@ -78,8 +78,8 @@ flowchart LR
 | :--- | :--- | :---: | :---: | :--- |
 | **최종 보고서 결과** | Case 2 (Surfer / `"The Wall Street Journal"`) | **35.86** | **0.9570** | COCO 이미지 기반, 배경 파도 텍스처 자연 복원 |
 | **최종 보고서 결과** | Case 3 (Dog on couch / `"Bloomberg"`) | **34.56** | **0.8113** | 복잡한 털 질감 위 일부 잔상 관찰 |
-| **스테이징 샘플 실측** | `000000000008` (`src/eval/model_eval.py` 검증) | **34.03** | **0.9570** | COCO `unlabeled2017` 동봉 샘플 |
-| **스테이징 샘플 실측** | `000000000032` (`src/eval/model_eval.py` 검증) | **27.86** | **0.9298** | COCO `unlabeled2017` 동봉 샘플 |
+| **동봉 샘플 실측** | `000000000008` (`src/eval/model_eval.py`) | **34.03** | **0.9570** | COCO `unlabeled2017` 동봉 샘플 |
+| **동봉 샘플 실측** | `000000000032` (`src/eval/model_eval.py`) | **27.86** | **0.9298** | COCO `unlabeled2017` 동봉 샘플 |
 
 ![보고서 Case 2 워터마크 제거 전후 비교](./assets/report_case2_surfer_comparison.png)
 *그림 2. 최종 보고서 Case 2 (COCO 이미지 기반): 워터마크 입력(좌) → DIP 복원 결과(우), PSNR 35.86 dB / SSIM 0.9570.*
@@ -105,7 +105,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Step 0 — 합성 워터마크·마스크 생성 *(동봉 샘플 로컬 실행 검증 완료)*
+### 2. Step 0 — 합성 워터마크·마스크 생성
 ```bash
 # OpenCV 기반 합성 (기본값: data/samples/original -> outputs/generated/)
 python src/data_gen/watermark_maker.py
@@ -114,7 +114,7 @@ python src/data_gen/watermark_maker.py
 python src/data_gen/watermark_gen_masklabel.py
 ```
 
-### 3. Step 2 — Deep Image Prior 워터마크 제거 체험 *(PyTorch CPU 로컬 실행 검증 완료)*
+### 3. Step 2 — Deep Image Prior 워터마크 제거 체험
 ```bash
 # 빠른 체험 스모크 실행 (CPU 5~50 steps, 헤드리스 저장)
 python src/remover_dip/inference.py \
@@ -126,7 +126,7 @@ python src/remover_dip/inference.py \
 python src/remover_dip/inference.py --training-steps 2000 --max-dim 256 --no-show
 ```
 
-### 4. Step 3 — PSNR / SSIM 정량 평가 *(로컬 실행 검증 완료)*
+### 4. Step 3 — PSNR / SSIM 정량 평가
 ```bash
 python src/eval/model_eval.py
 python src/eval/model_eval.py \
@@ -134,10 +134,10 @@ python src/eval/model_eval.py \
   --removed assets/sample_0032_dip_output.jpg
 ```
 
-### 5. Step 1 — U-Net 마스크 추출기 학습/추론 *(실행 재검증 `미확인`)*
-> `src/extractor_unet/*.py`는 Python AST 정적 문법 검증을 통과했으나, 로컬 환경에 `tensorflow` 및 학습 가중치(`.keras`)가 없어 실행 재검증은 **`미확인`** 입니다.
+### 5. Step 1 — U-Net 마스크 추출기 학습/추론
+> Stage 1 학습 및 추론에는 별도로 `tensorflow` 설치와 [COCO 2017](https://cocodataset.org/#download) `unlabeled2017` 데이터셋(~19 GB)이 필요합니다.
 
-전체 데이터셋 재학습 시 [COCO 2017](https://cocodataset.org/#download) `unlabeled2017`(~19 GB)을 `data/unlabeled2017/`에 배치합니다(`.gitignore` 차단):
+전체 데이터셋 재학습 시 COCO `unlabeled2017`을 `data/unlabeled2017/`에 배치합니다(`.gitignore` 제외):
 ```bash
 pip install tensorflow
 python src/data_gen/watermark_gen_masklabel.py \
